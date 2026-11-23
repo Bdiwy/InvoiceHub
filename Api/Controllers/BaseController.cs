@@ -38,7 +38,7 @@ public class BaseController<TEntity> : ControllerBase
     }
 
     [HttpPost("create")]
-    public async Task<ActionResult<TEntity>> CreateClient(CreateRequest<TEntity> request, CancellationToken ct)
+    public async Task<ActionResult<TEntity>> Create(CreateRequest<TEntity> request, CancellationToken ct)
     {
         var result = await mediator.Send(request, ct);
         return Ok(result);
