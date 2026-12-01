@@ -1,6 +1,6 @@
 using Domain.Entities;
 
-namespace InvoiceHub.Application.Requests.DTOs;
+namespace PortalPanel.Application.Requests.DTOs;
 public record AuthResponseDto(
     bool IsSuccess,
     string? Message = null,

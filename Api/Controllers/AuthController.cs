@@ -1,5 +1,5 @@
 
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -7,9 +7,9 @@ using Domain.Entities;
 using System.Security.Claims;
 using System.ComponentModel.DataAnnotations;
 using Application.Handlers.AuthHandlers;
-using InvoiceHub.Application.Handlers;
+using PortalPanel.Application.Handlers;
 
-namespace InvoiceHub.Api.Controllers;
+namespace PortalPanel.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]

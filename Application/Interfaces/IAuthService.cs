@@ -1,5 +1,5 @@
-using InvoiceHub.Application.Requests.DTOs;
-using InvoiceHub.Application.Requests;
+using PortalPanel.Application.Requests.DTOs;
+using PortalPanel.Application.Requests;
 namespace Application.Interfaces
 {
     public interface IAuthService

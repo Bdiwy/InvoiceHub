@@ -1,5 +1,5 @@
 using Application.Interfaces;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests.DTOs;
 using MediatR;
 namespace Application.Handlers.AuthHandlers;
 

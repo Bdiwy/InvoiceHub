@@ -54,79 +54,6 @@ namespace Infrastructure.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "Clients",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    CompanyName = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ContactName = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ContactEmail = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ContactPhone = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ContactAddress = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    TradeLicenseNumber = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    TenantId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    CreatedById = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    UpdatedById = table.Column<Guid>(type: "char(36)", nullable: true, collation: "ascii_general_ci"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    DeletedById = table.Column<Guid>(type: "char(36)", nullable: true, collation: "ascii_general_ci"),
-                    DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Clients", x => x.Id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "Invoice",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    InvoiceNumber = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Title = table.Column<string>(type: "varchar(300)", maxLength: 300, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Description = table.Column<string>(type: "varchar(600)", maxLength: 600, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    TotalAmount = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
-                    TaxAmount = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
-                    DiscountAmount = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
-                    DueDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    NotifiedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    PaidAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    Status = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    PaymentMethod = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ClientId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    TenantId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    CreatedById = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    UpdatedById = table.Column<Guid>(type: "char(36)", nullable: true, collation: "ascii_general_ci"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    DeletedById = table.Column<Guid>(type: "char(36)", nullable: true, collation: "ascii_general_ci"),
-                    DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Invoice", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Invoice_Clients_ClientId",
-                        column: x => x.ClientId,
-                        principalTable: "Clients",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
                 name: "RolePermissions",
                 columns: table => new
                 {
@@ -236,89 +163,6 @@ namespace Infrastructure.Migrations
                 name: "IX_access_and_refresh_tokens_UserId_DeviceType_TenantId",
                 table: "access_and_refresh_tokens",
                 columns: new[] { "UserId", "DeviceType", "TenantId" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_ContactEmail",
-                table: "Clients",
-                column: "ContactEmail",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_ContactPhone",
-                table: "Clients",
-                column: "ContactPhone",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_CreatedById",
-                table: "Clients",
-                column: "CreatedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_DeletedById",
-                table: "Clients",
-                column: "DeletedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_TenantId_CreatedById",
-                table: "Clients",
-                columns: new[] { "TenantId", "CreatedById" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_TenantId_UpdatedById",
-                table: "Clients",
-                columns: new[] { "TenantId", "UpdatedById" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_TradeLicenseNumber",
-                table: "Clients",
-                column: "TradeLicenseNumber",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Clients_UpdatedById",
-                table: "Clients",
-                column: "UpdatedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_ClientId",
-                table: "Invoice",
-                column: "ClientId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_CreatedById",
-                table: "Invoice",
-                column: "CreatedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_DeletedById",
-                table: "Invoice",
-                column: "DeletedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_TenantId_CreatedById",
-                table: "Invoice",
-                columns: new[] { "TenantId", "CreatedById" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_TenantId_UpdatedById",
-                table: "Invoice",
-                columns: new[] { "TenantId", "UpdatedById" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoice_UpdatedById",
-                table: "Invoice",
-                column: "UpdatedById");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoices_Tenant_InvoiceNumber",
-                table: "Invoice",
-                columns: new[] { "TenantId", "InvoiceNumber" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Invoices_Tenant_PaymentMethod",
-                table: "Invoice",
-                columns: new[] { "TenantId", "PaymentMethod" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Permissions_Name",
@@ -434,54 +278,6 @@ namespace Infrastructure.Migrations
                 onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Clients_Users_CreatedById",
-                table: "Clients",
-                column: "CreatedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Clients_Users_DeletedById",
-                table: "Clients",
-                column: "DeletedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Clients_Users_UpdatedById",
-                table: "Clients",
-                column: "UpdatedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Invoice_Users_CreatedById",
-                table: "Invoice",
-                column: "CreatedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Invoice_Users_DeletedById",
-                table: "Invoice",
-                column: "DeletedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Invoice_Users_UpdatedById",
-                table: "Invoice",
-                column: "UpdatedById",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
-
-            migrationBuilder.AddForeignKey(
                 name: "FK_RolePermissions_Roles_RoleId",
                 table: "RolePermissions",
                 column: "RoleId",
@@ -569,13 +365,7 @@ namespace Infrastructure.Migrations
                 name: "access_and_refresh_tokens");
 
             migrationBuilder.DropTable(
-                name: "Invoice");
-
-            migrationBuilder.DropTable(
                 name: "RolePermissions");
-
-            migrationBuilder.DropTable(
-                name: "Clients");
 
             migrationBuilder.DropTable(
                 name: "Permissions");

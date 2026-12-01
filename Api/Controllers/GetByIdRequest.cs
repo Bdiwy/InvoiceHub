@@ -1,6 +1,6 @@
 ﻿using Domain.Entites;
 
-namespace InvoiceHub.Api.Controllers
+namespace PortalPanel.Api.Controllers
 {
     public class GetByIdRequest<TEntity> where TEntity : BaseDomainEntity
     {

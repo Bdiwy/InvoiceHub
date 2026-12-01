@@ -1,4 +1,3 @@
-using Application.Handlers.ClientHandlers;
 using Application.Interfaces.Queries;
 using Domain.Entites;
 using MediatR;

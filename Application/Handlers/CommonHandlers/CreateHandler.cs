@@ -1,9 +1,9 @@
-using Application.Handlers.ClientHandlers;
+using Application.Handlers.CommonHandlers;
 using Application.Interfaces.Queries;
 using Domain.Entites;
 using MediatR;
 
-namespace InvoiceHub.Application.Handlers.CommonHandlers;
+namespace PortalPanel.Application.Handlers.CommonHandlers;
 
 public record CreateRequest<TEntity>(TEntity Entity) : IRequest<ResponseDto<TEntity>>
     where TEntity : BaseDomainEntity;

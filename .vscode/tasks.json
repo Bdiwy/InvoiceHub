@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/InvoiceHub.sln",
+                "${workspaceFolder}/PortalPanel.sln",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/InvoiceHub.sln",
+                "${workspaceFolder}/PortalPanel.sln",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/InvoiceHub.sln"
+                "${workspaceFolder}/PortalPanel.sln"
             ],
             "problemMatcher": "$msCompile"
         }

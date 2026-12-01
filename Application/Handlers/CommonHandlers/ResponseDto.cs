@@ -1,6 +1,6 @@
 ﻿using Domain.Entites;
 
-namespace Application.Handlers.ClientHandlers;
+namespace Application.Handlers.CommonHandlers;
     public class ResponseDto<TEntity>
         where TEntity : BaseDomainEntity
     {

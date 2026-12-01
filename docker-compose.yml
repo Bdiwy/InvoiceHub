@@ -1,10 +1,10 @@
 services:
   db:
     image: mysql:8.0
-    container_name: invoicehub-db
+    container_name: portalpanel-db
     restart: always
     environment:
-      MYSQL_DATABASE: InvoiceHubDb
+      MYSQL_DATABASE: PortalPanelDb
       MYSQL_ROOT_PASSWORD: rootpassword
     ports:
       - "3306:3306"
@@ -13,7 +13,7 @@ services:
 
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: invoicehub-pma
+    container_name: portalpanel-pma
     restart: always
     ports:
       - "8081:80"
@@ -23,13 +23,13 @@ services:
 
   api:
     build: .
-    container_name: invoicehub-api
+    container_name: portalpanel-api
     depends_on:
       - db
     ports:
       - "5000:8080"
     environment:
-      - ConnectionStrings__DefaultConnection=Server=db;Database=InvoiceHubDb;User=root;Password=rootpassword;
+      - ConnectionStrings__DefaultConnection=Server=db;Database=PortalPanelDb;User=root;Password=rootpassword;
 
 volumes:
   db_data:

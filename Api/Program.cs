@@ -6,8 +6,8 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Infrastructure;
 using Infrastructure.Seed;
-using InvoiceHub.Api.Middlewares;
-using InvoiceHub.Application.Requests;
+using PortalPanel.Api.Middlewares;
+using PortalPanel.Application.Requests;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -90,9 +90,9 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "InvoiceHub API",
+        Title = "Portal Panel API",
         Version = "v1",
-        Description = "InvoiceHub HTTP API"
+        Description = "Portal Panel HTTP API"
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -155,7 +155,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "InvoiceHub API v1");
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Portal Panel API v1");
         options.RoutePrefix = "swagger";
     });
 }

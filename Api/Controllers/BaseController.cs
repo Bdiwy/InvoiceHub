@@ -1,15 +1,14 @@
 ﻿using Api.Helpers;
-using Application.Handlers.ClientHandlers;
 using Application.Handlers.CommonHandlers;
 using Domain.Entities ;
-using InvoiceHub.Application.Handlers.CommonHandlers;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Handlers.CommonHandlers;
+using PortalPanel.Application.Requests.DTOs;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Infrastructure.Queries.QueryBuilderEngine;
 using Domain.Entites;
-namespace InvoiceHub.Api.Controllers;
+namespace PortalPanel.Api.Controllers;
 
 public class BaseController<TEntity> : ControllerBase
     where TEntity : BaseDomainEntity

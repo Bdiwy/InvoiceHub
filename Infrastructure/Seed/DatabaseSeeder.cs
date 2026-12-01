@@ -12,7 +12,6 @@ public class DatabaseSeeder(ApplicationDbContext context, ILogedInUserData curre
     public async Task SeedAsync()
     {
         await SeedSystemUserAndOwnerRoleAsync();
-        //await SeedClients();
     }
 
     private async Task SeedSystemUserAndOwnerRoleAsync()
@@ -60,29 +59,6 @@ public class DatabaseSeeder(ApplicationDbContext context, ILogedInUserData curre
             }
         }
 
-        await context.SaveChangesAsync();
-    }
-
-    private async Task SeedClients()
-    {
-        await currentUser.UseSystemUser();
-
-        var existingCount = await context.Clients
-            .CountAsync(c => c.TenantId == currentUser.TenantId);
-
-        var clients = new List<Client>();
-
-        for (int i = existingCount + 1; i <= 20000; i++)
-        {
-            var uniqueId = i.ToString("D10");
-
-            clients.Add(new Client($"Company {uniqueId}", $"Contact Person {uniqueId}", $"contact{uniqueId}@company{i}.com", $"+2010{uniqueId}", $"Business Address {uniqueId}, Cairo, Egypt", $"TL-2026-{uniqueId}"));
-        }
-
-        if (clients.Count == 0)
-            return;
-
-        await context.Clients.AddRangeAsync(clients);
         await context.SaveChangesAsync();
     }
 

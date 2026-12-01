@@ -1,6 +1,6 @@
 using FluentValidation;
-using InvoiceHub.Application.Requests.DTOs;
-namespace InvoiceHub.Application.Requests;
+using PortalPanel.Application.Requests.DTOs;
+namespace PortalPanel.Application.Requests;
 
 public class LoginRequestValidator : AbstractValidator<LoginRequestDto> 
 {
