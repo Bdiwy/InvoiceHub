@@ -1,3 +1,3 @@
-namespace InvoiceHub.Application.Requests.DTOs;
+namespace PortalPanel.Application.Requests.DTOs;
 
 public record RefreshTokenRequestDto(string RefreshToken);

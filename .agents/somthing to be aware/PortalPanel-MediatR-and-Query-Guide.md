@@ -1,4 +1,4 @@
-# InvoiceHub — Generic MediatR handlers & `IUserAuthQueries.Query()`
+# PortalPanel — Generic MediatR handlers & `IUserAuthQueries.Query()`
 
 A personal cheat-sheet so you do not have to re-learn this when the same errors show up again.
 
@@ -11,13 +11,13 @@ A personal cheat-sheet so you do not have to re-learn this when the same errors 
 ```text
 System.InvalidOperationException:
 No service for type
-'MediatR.IRequestHandler`2[GetAll`1[Client], IEnumerable`1[Client]]'
+'MediatR.IRequestHandler`2[GetAll`1[Team], IEnumerable`1[Team]]'
 has been registered.
 ```
 
-You sent `mediator.Send(new GetAll<Client>())`. MediatR looked in DI for a **closed** handler:
+You sent `mediator.Send(new GetAll<Team>())`. MediatR looked in DI for a **closed** handler:
 
-`IRequestHandler<GetAll<Client>, IEnumerable<Client>>`
+`IRequestHandler<GetAll<Team>, IEnumerable<Team>>`
 
 …and found nothing.
 
@@ -57,11 +57,11 @@ because the arities differ. Scrutor quietly skips / cannot wire that mapping the
 
 ### What we did instead
 
-In `Application/DependencyInjection.cs` we **close** the generics for every concrete entity that inherits `BaseDomainEntity` (`Client`, `Invoice`, `Team`, `Role`, …) and register each closed pair:
+In `Application/DependencyInjection.cs` we **close** the generics for every concrete entity that inherits `BaseDomainEntity` (`Team`, `Role`, `User`, …) and register each closed pair:
 
 ```text
-IRequestHandler<GetAll<Client>, IEnumerable<Client>>  →  GetAllHandler<Client>
-IRequestHandler<GetAll<Invoice>, IEnumerable<Invoice>> → GetAllHandler<Invoice>
+IRequestHandler<GetAll<Team>, IEnumerable<Team>>  →  GetAllHandler<Team>
+IRequestHandler<GetAll<Role>, IEnumerable<Role>>  →  GetAllHandler<Role>
 … same for GetById and Create
 ```
 
@@ -77,7 +77,7 @@ foreach (var entityType in allBaseDomainEntities)
 }
 ```
 
-That is why Get-all clients works after the fix: DI finally has an exact match for `GetAll<Client>`.
+That is why Get-all requests works after the fix: DI finally has an exact match for `GetAll<Team>`.
 
 ---
 
@@ -134,7 +134,7 @@ services.AddTransient(serviceType, handlerType);
 ### Step C — Call it from a controller
 
 ```csharp
-await mediator.Send(new DeleteById<Client>(id), ct);
+await mediator.Send(new DeleteById<Team>(id), ct);
 ```
 
 If you forget Step B, you get the same “No service for type IRequestHandler…” exception again.

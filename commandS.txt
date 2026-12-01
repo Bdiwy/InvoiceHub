@@ -1,5 +1,5 @@
 # Create the Solution
-dotnet new sln -n InvoiceHub
+dotnet new sln -n PortalPanel
 
 # Create the Projects (Class Libraries for Core, WebAPI for Entry)
 dotnet new classlib -n Domain

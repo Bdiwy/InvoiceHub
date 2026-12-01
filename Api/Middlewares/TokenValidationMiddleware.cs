@@ -1,12 +1,12 @@
 using Api.Middlewares;
 using Application.Exceptions;
 using Domain.Entities;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-namespace InvoiceHub.Api.Middlewares;
+namespace PortalPanel.Api.Middlewares;
 
 public class TokenValidationMiddleware(RequestDelegate next)
 {

@@ -1,8 +1,8 @@
 using Application.Interfaces;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests.DTOs;
 using MediatR;
 
-namespace InvoiceHub.Application.Handlers;
+namespace PortalPanel.Application.Handlers;
 
 public record LogoutCommand(Guid UserId, string ApiKey, string DeviceType) : IRequest<AuthResponseDto>;
 

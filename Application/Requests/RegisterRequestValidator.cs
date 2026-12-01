@@ -1,7 +1,7 @@
 using FluentValidation;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests.DTOs;
 
-namespace InvoiceHub.Application.Requests;
+namespace PortalPanel.Application.Requests;
 
 public class RegisterRequestValidator : AbstractValidator<RegisterRequestDto>
 {

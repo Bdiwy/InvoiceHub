@@ -3,8 +3,8 @@ using Application.Interfaces;
 using Application.Interfaces.Queries;
 using Domain.Entities;
 using Domain.Interfaces;
-using InvoiceHub.Application.Requests;
-using InvoiceHub.Application.Requests.DTOs;
+using PortalPanel.Application.Requests;
+using PortalPanel.Application.Requests.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 
