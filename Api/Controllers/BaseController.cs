@@ -20,7 +20,7 @@ public class BaseController<TEntity> : ControllerBase
 
     protected QueryOptions options =>
         HttpContext.RequestServices.GetRequiredService<QueryOptions>();
- 
+
     [HttpGet]
     public async Task<ActionResult<PaginatedResult<TEntity>>> GetAllClients(CancellationToken ct)
     {

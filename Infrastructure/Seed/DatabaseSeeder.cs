@@ -24,17 +24,7 @@ public class DatabaseSeeder(ApplicationDbContext context, ILogedInUserData curre
         if (!userExists && !roleExists)
         {
 
-            var systemUser = new User
-            {
-                Username = systemUserOptions.Value.Username,
-                Email = systemUserOptions.Value.Email,
-                PhoneNumber = systemUserOptions.Value.PhoneNumber,
-                Password = systemUserOptions.Value.Password,
-                IsOwner = true,
-                RoleId = null,
-                CreatedAt = DateTime.UtcNow,
-                TenantId = Guid.NewGuid()
-            };
+            var systemUser = new User(Guid.NewGuid(), null,systemUserOptions.Value.Username, systemUserOptions.Value.Email, true, "" );
 
             context.Users.Add(systemUser);
             await context.SaveChangesAsync();
@@ -86,19 +76,7 @@ public class DatabaseSeeder(ApplicationDbContext context, ILogedInUserData curre
         {
             var uniqueId = i.ToString("D10");
 
-            clients.Add(new Client
-            {
-                CompanyName = $"Company {uniqueId}",
-                ContactName = $"Contact Person {uniqueId}",
-
-                ContactEmail = $"contact{uniqueId}@company{i}.com",
-
-                ContactPhone = $"+2010{uniqueId}",
-
-                ContactAddress = $"Business Address {uniqueId}, Cairo, Egypt",
-
-                TradeLicenseNumber = $"TL-2026-{uniqueId}"
-            });
+            clients.Add(new Client($"Company {uniqueId}", $"Contact Person {uniqueId}", $"contact{uniqueId}@company{i}.com", $"+2010{uniqueId}", $"Business Address {uniqueId}, Cairo, Egypt", $"TL-2026-{uniqueId}"));
         }
 
         if (clients.Count == 0)

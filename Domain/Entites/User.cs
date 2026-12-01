@@ -6,7 +6,7 @@ namespace Domain.Entities
 {
     public partial class User : ITenantEntity
     {
-        public User(Guid newTenantId, Guid roleId, string username, string email, bool isOwner, string phoneNumber)
+        public User(Guid newTenantId, Guid? roleId, string username, string email, bool isOwner, string phoneNumber)
         {
             RoleId = roleId;
             TenantId = newTenantId;
