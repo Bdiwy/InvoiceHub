@@ -1,8 +1,9 @@
 using Application.Interfaces.Queries;
+using Application.Requests.DTOs;
 using Domain.Entites;
 using MediatR;
 
-namespace Application.Handlers.CommonHandlers;
+namespace PortalPanel.Application.Handlers.CommonHandlers;
 
 public record GetTEntityByIdRequest<TEntity>(Guid Id) : IRequest<ResponseDto<TEntity>?>
     where TEntity : BaseDomainEntity;

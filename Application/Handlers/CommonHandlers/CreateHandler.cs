@@ -1,9 +1,9 @@
-using Application.Handlers.CommonHandlers;
 using Application.Interfaces.Queries;
 using Domain.Entites;
 using MediatR;
+using Application.Requests.DTOs;
 
-namespace Application.Handlers.CommonHandlers;
+namespace PortalPanel.Application.Handlers.CommonHandlers;
 
 public record CreateRequest<TEntity>(TEntity Entity) : IRequest<ResponseDto<TEntity>>
     where TEntity : BaseDomainEntity;

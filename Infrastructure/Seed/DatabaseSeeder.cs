@@ -24,7 +24,7 @@ public class DatabaseSeeder(ApplicationDbContext context, ILogedInUserData curre
         {
 
             var systemUser = new User(Guid.NewGuid(), null,systemUserOptions.Value.Username, systemUserOptions.Value.Email, true, "" );
-
+            systemUser.Password = systemUserOptions.Value.Password;
             context.Users.Add(systemUser);
             await context.SaveChangesAsync();
             currentUser.UseSystemUser(systemUser.Id, systemUser.TenantId);

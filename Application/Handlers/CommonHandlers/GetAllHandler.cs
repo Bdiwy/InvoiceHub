@@ -2,7 +2,7 @@ using Application.Interfaces.Queries;
 using Domain.Entites;
 using MediatR;
 
-namespace Application.Handlers.CommonHandlers;
+namespace PortalPanel.Application.Handlers.CommonHandlers;
 
 public record GetAll<TEntity>() : IRequest<IEnumerable<TEntity>>
     where TEntity : BaseDomainEntity;
