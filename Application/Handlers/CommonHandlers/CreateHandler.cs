@@ -3,7 +3,7 @@ using Application.Interfaces.Queries;
 using Domain.Entites;
 using MediatR;
 
-namespace PortalPanel.Application.Handlers.CommonHandlers;
+namespace Application.Handlers.CommonHandlers;
 
 public record CreateRequest<TEntity>(TEntity Entity) : IRequest<ResponseDto<TEntity>>
     where TEntity : BaseDomainEntity;

@@ -1,11 +1,9 @@
-﻿using Application.Handlers.CommonHandlers;
-using Application.Handlers.CommonHandlers;
-using Domain.Entites;
+﻿using Domain.Entites;
 using Domain.Interfaces;
-using PortalPanel.Application.Handlers.CommonHandlers;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using Application.Handlers.CommonHandlers;
 
 namespace Application;
 
