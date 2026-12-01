@@ -2,6 +2,10 @@
 
 A generic, business-agnostic portal backend: .NET 9, EF Core + MySQL (Pomelo), MediatR, FluentValidation, Clean Architecture. It provides auth (JWT access + refresh tokens), users, roles, permissions, teams, multi-tenancy, generic CRUD and a query engine. **Do not add domain-specific (business) entities to the core unless asked.**
 
+## Frontend
+
+The Vue frontend lives in `Bdiwy/invoice-hub-frontend-vue` (locally `../invoice-hub-frontend-vue`, with its own `CLAUDE.md`). It calls this API at `http://localhost:5039` (`VITE_API_URL`) and runs on `http://localhost:5173`, which is the only origin the `AllowFront` CORS policy in `Program.cs` allows. Keep API routes in sync with the frontend's `src/lib/api/routes.ts`.
+
 ## Commands
 
 ```bash

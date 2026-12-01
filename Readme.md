@@ -2,6 +2,8 @@
 
 A generic, business-agnostic portal backend built with **.NET 9**, **MySQL**, and **Clean Architecture**. It ships the shared building blocks (authentication, users, roles, permissions, teams, multi-tenancy, generic CRUD handlers and a query engine) so any domain can be added on top.
 
+**Frontend:** [invoice-hub-frontend-vue](https://github.com/Bdiwy/invoice-hub-frontend-vue) (Vue 3 + Vite, runs on `http://localhost:5173` and calls this API at `http://localhost:5039`).
+
 ---
 
 ## 🏗️ Architecture Overview
