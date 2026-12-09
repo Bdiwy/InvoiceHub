@@ -1,0 +1,53 @@
+{
+  "Common": {
+    "ValidationFailed": "حدث خطأ أو أكثر في التحقق من البيانات.",
+    "InvalidRequest": "الطلب غير صالح.",
+    "InvalidValue": "القيمة المدخلة غير صالحة.",
+    "NotFound": "{0} غير موجود.",
+    "AlreadyExists": "يوجد {0} بنفس القيم بالفعل.",
+    "Unauthorized": "لم تقم بتسجيل الدخول أو أن جلستك غير صالحة. يرجى تسجيل الدخول مرة أخرى.",
+    "Forbidden": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+    "ServerError": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا."
+  },
+  "Auth": {
+    "LoginSuccess": "تم تسجيل الدخول بنجاح",
+    "RegisterSuccess": "تم إنشاء الحساب بنجاح",
+    "LogoutSuccess": "تم تسجيل الخروج بنجاح",
+    "InvalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "EmailInUse": "البريد الإلكتروني مستخدم بالفعل",
+    "UsernameInUse": "اسم المستخدم مستخدم بالفعل",
+    "PhoneNumberInUse": "رقم الهاتف مسجل بالفعل",
+    "UnsupportedDeviceType": "نوع الجهاز غير مدعوم",
+    "InvalidMobileApiKey": "مفتاح أمان تطبيق الجوال غير صالح",
+    "InvalidRefreshToken": "رمز التحديث غير صالح أو منتهي الصلاحية",
+    "UserNotFound": "المستخدم غير موجود",
+    "MissingBearerToken": "رمز الدخول مفقود",
+    "InvalidTokenSubject": "بيانات رمز الدخول غير صالحة",
+    "SessionExpired": "انتهت صلاحية جلستك أو تم إلغاؤها. يرجى تسجيل الدخول مرة أخرى."
+  },
+  "Query": {
+    "SortNotAllowed": "الترتيب حسب '{0}' غير مسموح.",
+    "FilterEmpty": "يجب ألا تحتوي عوامل التصفية على مفتاح أو قيمة فارغة.",
+    "FilterNotAllowed": "التصفية حسب '{0}' غير مسموحة.",
+    "SearchNotAllowed": "البحث غير مسموح في {0}."
+  },
+  "Validation": {
+    "PhoneNumberFormat": "يجب أن يحتوي رقم الهاتف على أرقام ورموز هاتف صالحة فقط."
+  },
+  "Fields": {
+    "Email": "البريد الإلكتروني",
+    "Password": "كلمة المرور",
+    "Username": "اسم المستخدم",
+    "PhoneNumber": "رقم الهاتف",
+    "RefreshToken": "رمز التحديث",
+    "RequestDto": "محتوى الطلب",
+    "Name": "الاسم"
+  },
+  "Entities": {
+    "User": "المستخدم",
+    "Role": "الدور",
+    "Permission": "الصلاحية",
+    "RolePermission": "صلاحية الدور",
+    "AccessAndRefreshToken": "الرمز"
+  }
+}

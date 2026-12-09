@@ -4,23 +4,36 @@ A generic, business-agnostic portal backend: .NET 11 / ASP.NET Core 11, EF Core 
 
 ## Frontend
 
-The Vue frontend lives in `Bdiwy/invoice-hub-frontend-vue` (locally `../invoice-hub-frontend-vue`, with its own `CLAUDE.md`). It calls this API at `http://localhost:5039` (`VITE_API_URL`) and runs on `http://localhost:5173`, which is the only origin the `AllowFront` CORS policy in `Program.cs` allows. Keep API routes in sync with the frontend's `src/lib/api/routes.ts`.
+The Vue frontend lives in `web/` (its own `web/CLAUDE.md`; originally `Bdiwy/invoice-hub-frontend-vue`). It calls this API at `http://localhost:5039` (`VITE_API_URL`) and runs on `http://localhost:5173`, which is the only origin the `AllowFront` CORS policy (`Api/Extensions/ServiceCollectionExtensions.cs`) allows. Keep API routes and response shapes in sync with `web/src/lib/api/` (`routes.ts`, `types.ts`, one file per resource).
+
+## Layout
+
+`Api/` is the only project at the root; `Domain`, `Application` and `Infrastructure` live under `src/`. `web/` is the frontend. `PortalPanel.sln` (and the older `InvoiceHub.sln`) reference all four projects.
 
 ## Commands
 
 ```bash
+./run.sh                                      # API (:5039) + frontend (:5173) without Docker; restarts them if already running
+./run.sh stop | status | logs                 # logs and pid files in .run/
+docker compose up -d --build                  # everything: app via Caddy (:8080), phpMyAdmin (:8081), MySQL (:3307)
+
 dotnet build PortalPanel.sln
 dotnet run --project Api                      # applies migrations + seeds on startup
-docker-compose up -d --build                  # API (:5000), MySQL (:3306), phpMyAdmin (:8081)
 
 # Migrations (run from Api/)
-dotnet ef migrations add <Name> --project ../Infrastructure
-dotnet ef database update --project ../Infrastructure
+dotnet ef migrations add <Name> --project ../src/Infrastructure
+dotnet ef database update --project ../src/Infrastructure
+
+# Frontend (from web/)
+npm install && npm run dev                    # http://localhost:5173
+npx vue-tsc --noEmit -p tsconfig.json         # type-check
 ```
 
 `Program.cs` uses `ServerVersion.AutoDetect(connectionString)`, so `dotnet ef` needs a reachable MySQL. There is no test project yet.
 
 ## Layers
+
+All paths below are under `src/` except `Api/`.
 
 - **Domain**: entities (`Domain/Entites/`, sic), `BaseDomainEntity`, query-engine configs, DI marker interfaces. No dependencies.
 - **Application**: MediatR handlers (`Handlers/AuthHandlers`, `Handlers/CommonHandlers`), DTOs, validators, `AuthService`, query/command interfaces.
@@ -34,19 +47,22 @@ dotnet ef database update --project ../Infrastructure
 - **DI by marker interface** (Scrutor scan): implement `IScopedService`, `ITransientService`, `ISingletonService` or `IRegisterAsSelf` instead of registering manually.
 - **Generic CRUD**: `Application/DependencyInjection.cs` closes `GetAll<T>`, `GetTEntityByIdRequest<T>`, `CreateRequest<T>` handlers for every `BaseDomainEntity` subclass. See `.agents/somthing to be aware/PortalPanel-MediatR-and-Query-Guide.md` for why (open generics don't resolve with Scrutor).
 - Only properties marked `[IncludeInResponse]` are returned in responses.
-- Every entity gets tenant + audit fields and soft-delete from `BaseDomainEntity`; EF configs inherit `BaseConfig<T>` and call `ConfigureBase(builder)`.
+- Every entity gets tenant + audit fields and soft-delete from `BaseDomainEntity` (abstract); EF configs inherit `BaseConfig<T>` and call `ConfigureBase(builder)`.
+- `ApplicationDbContext` is thin: model setup is in `Infrastructure/Data/Extensions/ModelBuilderExtensions.cs` (entity registration, global query filters), save-time stamping in `ChangeTrackerExtensions.cs`.
+- **Multi-tenancy**: named global query filters `Tenant` (every `ITenantEntity`, by the `tenantId` claim) and `SoftDelete` (every `IAuditableEntity`). Always pass a name to `HasQueryFilter`: an unnamed call replaces the previous filter. Outside an authenticated request (login, register, refresh, seeding) there is no tenant and no tenant filter. Registering creates a new tenant with its own OWNER role via `ITenantProvisioner`.
 
 ## Adding a new entity
 
 1. Entity in `Domain/Entites/` inheriting `BaseDomainEntity`; mark returned props with `[IncludeInResponse]`.
-2. EF config in `Infrastructure/Data/Configurations/` (`BaseConfig<T>, IEntityTypeConfiguration<T>`), and a `DbSet` in `ApplicationDbContext`.
+2. EF config in `Infrastructure/Data/Configurations/` (`BaseConfig<T>, IEntityTypeConfiguration<T>`) with an explicit `builder.ToTable("Xs")`. No `DbSet` property: every concrete `IAggregateRootEntity` (which `BaseDomainEntity` implements) is registered automatically by `ModelBuilderExtensions.RegisterAggregateRoots`; query it with `context.Set<X>()`. Without `ToTable` the table is named after the class.
 3. Query config in `Domain/QueryEngineConfigs/` (`QueryConfiguration<T>`), **registered** in `QueryConfigurationRegistry` (GetAll throws without it).
-4. Controller: `[ApiController] [Route("api/...")] public class XController : BaseController<X> {}`. Generic create/update never trust the body's `Id`, `TenantId`, audit or soft-delete fields, or the `CreatedBy`/`UpdatedBy`/`DeletedBy` navigations: `EntityWriteGuard` resets them. `CommonCommands` saves only the entity itself, never related objects on its navigations, so set relationships through foreign-key properties (`RoleId`), not nested objects.
+4. Controller: `[ApiController] [Route("api/...")] public class XController : BaseController<X> {}` (see `RolesController`). GetAll and GetById both return only `[IncludeInResponse]` properties (`{ items, currentPage, ... }` / `{ data }`). Generic create/update never trust the body's `Id`, `TenantId`, audit or soft-delete fields, or the `CreatedBy`/`UpdatedBy`/`DeletedBy` navigations: `EntityWriteGuard` resets them. `CommonCommands` saves only the entity itself, never related objects on its navigations, so set relationships through foreign-key properties (`RoleId`), not nested objects.
 5. Validator (optional): one `AbstractValidator<X>` (on the entity itself) in `Application/Requests/`. `CreateRequestValidator<X>`/`UpdateRequestValidator<X>` (registered per entity in `Application/DependencyInjection.cs`) run it for both create and update. Write `AbstractValidator<CreateRequest<X>>` only for create-only rules.
 6. Add a migration.
 
 ## Errors and results
 
+- A unique-index violation on generic create/update comes back from `CommonCommands` as a 409 `Conflict` (`Common.AlreadyExists`), not a 500.
 - **Do not throw for expected failures.** Handlers and services return `Result` / `Result<T>` (`Application/Common/Results`): return an `Error` (`Error.Validation`, `NotFound`, `Conflict`, `Unauthorized`, `Forbidden`, `BadRequest`) and the implicit conversions do the rest. Controllers call `result.ToActionResult(...)` (`Api/Results`), which maps `ErrorType` to the status code.
 - Every error response has one shape, `ApiErrorResponse`: `{ status, error, message, errors? }`, where `error` is a stable code (`ValidationError`, `ConflictError`, ...) and `errors` maps property names to messages.
 - Validation: FluentValidation validators target **MediatR requests** (e.g. `AbstractValidator<LoginCommand>` with `RuleFor(x => x.RequestDto.Email)`); `Application/Behaviors/ValidationBehavior` runs them and returns a failed `Result` without calling the handler. Errors are keyed by the leaf property name (`Email`). A validated request must return `Result`/`Result<T>`.
