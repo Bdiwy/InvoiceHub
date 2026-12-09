@@ -21,12 +21,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                 .HasForeignKey(u => u.RoleId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(u => u.Team)
-                .WithMany(t => t.Users)
-                .HasForeignKey(u => u.TeamId)
-                .OnDelete(DeleteBehavior.SetNull);
-
         builder.HasMany(u => u.Tokens)
                 .WithOne(u=> u.User)
                 .HasForeignKey(u => u.UserId)

@@ -11,13 +11,13 @@ A personal cheat-sheet so you do not have to re-learn this when the same errors 
 ```text
 System.InvalidOperationException:
 No service for type
-'MediatR.IRequestHandler`2[GetAll`1[Team], IEnumerable`1[Team]]'
+'MediatR.IRequestHandler`2[GetAll`1[Role], IEnumerable`1[Role]]'
 has been registered.
 ```
 
-You sent `mediator.Send(new GetAll<Team>())`. MediatR looked in DI for a **closed** handler:
+You sent `mediator.Send(new GetAll<Role>())`. MediatR looked in DI for a **closed** handler:
 
-`IRequestHandler<GetAll<Team>, IEnumerable<Team>>`
+`IRequestHandler<GetAll<Role>, IEnumerable<Role>>`
 
 …and found nothing.
 
@@ -57,10 +57,10 @@ because the arities differ. Scrutor quietly skips / cannot wire that mapping the
 
 ### What we did instead
 
-In `Application/DependencyInjection.cs` we **close** the generics for every concrete entity that inherits `BaseDomainEntity` (`Team`, `Role`, `User`, …) and register each closed pair:
+In `Application/DependencyInjection.cs` we **close** the generics for every concrete entity that inherits `BaseDomainEntity` (`Role`, `User`, …) and register each closed pair:
 
 ```text
-IRequestHandler<GetAll<Team>, IEnumerable<Team>>  →  GetAllHandler<Team>
+IRequestHandler<GetAll<Role>, IEnumerable<Role>>  →  GetAllHandler<Role>
 IRequestHandler<GetAll<Role>, IEnumerable<Role>>  →  GetAllHandler<Role>
 … same for GetById and Create
 ```
@@ -77,7 +77,7 @@ foreach (var entityType in allBaseDomainEntities)
 }
 ```
 
-That is why Get-all requests works after the fix: DI finally has an exact match for `GetAll<Team>`.
+That is why Get-all requests works after the fix: DI finally has an exact match for `GetAll<Role>`.
 
 ---
 
@@ -134,7 +134,7 @@ services.AddTransient(serviceType, handlerType);
 ### Step C — Call it from a controller
 
 ```csharp
-await mediator.Send(new DeleteById<Team>(id), ct);
+await mediator.Send(new DeleteById<Role>(id), ct);
 ```
 
 If you forget Step B, you get the same “No service for type IRequestHandler…” exception again.

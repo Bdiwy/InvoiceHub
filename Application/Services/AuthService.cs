@@ -1,12 +1,13 @@
-using Application.Exceptions;
+using Application.Common.Results;
 using Application.Interfaces;
 using Application.Interfaces.Queries;
+using Application.Localization;
 using Domain.Entities;
 using Domain.Interfaces;
-using PortalPanel.Application.Requests;
 using PortalPanel.Application.Requests.DTOs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 
 namespace Application.Services;
 public class AuthService(
@@ -16,14 +17,20 @@ public class AuthService(
     ICommonQueries<Role> roleQueries,
     ICommonCommands<AccessAndRefreshToken> tokenRepo,
     ICommonCommands<User> userCommandsRepo,
-    IConfiguration _config) : IScopedService , IAuthService
+    IConfiguration _config,
+    IStringLocalizer localizer) : IScopedService , IAuthService
 {
-    public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, string? apiKey, string deviceType, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> LoginAsync(LoginRequestDto request, string? apiKey, string deviceType, CancellationToken ct)
     {
-        var parsedDeviceType = ParseDeviceType(deviceType);
-        var user = await GetAndValidateUserCredentialsAsync(request, ct);
+        if (!TryParseDeviceType(deviceType, out var parsedDeviceType))
+            return Error.BadRequest(localizer[MessageKeys.Auth.UnsupportedDeviceType]);
 
-        ValidateMobileApiKey(parsedDeviceType, apiKey);
+        var user = await userAuthQueries.GetByEmailWithRoleAsync(request.Email, ct);
+        if (user is null || !user.VerifyPassword(request.Password))
+            return Error.Validation(localizer[MessageKeys.Auth.InvalidCredentials]);
+
+        if (ValidateMobileApiKey(parsedDeviceType, apiKey) is { } apiKeyError)
+            return apiKeyError;
 
         await RevokeOldDeviceTokenAsync(user.Id, parsedDeviceType, ct);
 
@@ -34,22 +41,22 @@ public class AuthService(
         var tokenRegistration = new AccessAndRefreshToken(user.Id, user.TenantId, parsedDeviceType, token, refreshToken, tokenExpiry, refreshTokenExpiry);
         await tokenRepo.SaveMeAsync(tokenRegistration, ct);
 
-        return AuthResponseDto.SuccessLogin(token, refreshToken, user);
+        return AuthResponseDto.Success(token, refreshToken, user, localizer[MessageKeys.Auth.LoginSuccess]);
     }
 
-    public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request, CancellationToken ct = default)
+    public async Task<Result<AuthResponseDto>> RegisterAsync(RegisterRequestDto request, CancellationToken ct = default)
     {
         var existingUser = await userRepo.FindThisAsync(u => u.Email == request.Email || u.Username == request.Username || u.PhoneNumber == request.PhoneNumber, ct);
         if (existingUser is not null)
         {
             if (string.Equals(existingUser.Email, request.Email, StringComparison.OrdinalIgnoreCase))
-                throw new AppValidationException("Email already in use");
+                return Error.Conflict(localizer[MessageKeys.Auth.EmailInUse], nameof(request.Email));
 
             if (string.Equals(existingUser.Username, request.Username, StringComparison.OrdinalIgnoreCase))
-                throw new AppValidationException("Username already in use");
+                return Error.Conflict(localizer[MessageKeys.Auth.UsernameInUse], nameof(request.Username));
 
             if (existingUser.PhoneNumber == request.PhoneNumber)
-                throw new AppValidationException("PhoneNumber is already registered");
+                return Error.Conflict(localizer[MessageKeys.Auth.PhoneNumberInUse], nameof(request.PhoneNumber));
         }
 
         var newTenantId = Guid.NewGuid();
@@ -59,35 +66,39 @@ public class AuthService(
         newUser.Password = new PasswordHasher<User>().HashPassword(newUser, request.Password);
 
         await userCommandsRepo.SaveMeAsync(newUser, ct);
-        return AuthResponseDto.SuccessRegister();
+        return AuthResponseDto.MessageOnly(localizer[MessageKeys.Auth.RegisterSuccess]);
     }
 
-    public async Task<AuthResponseDto> LogoutAsync(Guid userId, string? apiKey, string deviceType, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> LogoutAsync(Guid userId, string? apiKey, string deviceType, CancellationToken ct)
     {
-        var parsedDeviceType = ParseDeviceType(deviceType);
+        if (!TryParseDeviceType(deviceType, out var parsedDeviceType))
+            return Error.BadRequest(localizer[MessageKeys.Auth.UnsupportedDeviceType]);
 
-        ValidateMobileApiKey(parsedDeviceType, apiKey);
+        if (ValidateMobileApiKey(parsedDeviceType, apiKey) is { } apiKeyError)
+            return apiKeyError;
 
         await RevokeOldDeviceTokenAsync(userId, parsedDeviceType, ct);
-        return AuthResponseDto.SuccessLogout();
+        return AuthResponseDto.MessageOnly(localizer[MessageKeys.Auth.LogoutSuccess]);
     }
 
-    public async Task<AuthResponseDto> RefreshTokenAsync(RefreshTokenRequestDto request, string? apiKey, string deviceType, CancellationToken ct)
+    public async Task<Result<AuthResponseDto>> RefreshTokenAsync(RefreshTokenRequestDto request, string? apiKey, string deviceType, CancellationToken ct)
     {
-        var parsedDeviceType = ParseDeviceType(deviceType);
+        if (!TryParseDeviceType(deviceType, out var parsedDeviceType))
+            return Error.BadRequest(localizer[MessageKeys.Auth.UnsupportedDeviceType]);
 
-        ValidateMobileApiKey(parsedDeviceType, apiKey);
+        if (ValidateMobileApiKey(parsedDeviceType, apiKey) is { } apiKeyError)
+            return apiKeyError;
 
         var storedToken = await userRepo.GetStoredToken(
             t => t.RefreshToken == request.RefreshToken && t.DeviceType == parsedDeviceType,
             ct);
 
         if (storedToken is null || storedToken.IsRevoked || storedToken.IsExpired)
-            return AuthResponseDto.Failure("Invalid or expired refresh token");
+            return Error.Unauthorized(localizer[MessageKeys.Auth.InvalidRefreshToken]);
 
         var user = await userAuthQueries.GetByIdWithRoleAsync(storedToken.UserId, ct);
         if (user is null)
-            return AuthResponseDto.Failure("User not found");
+            return Error.Unauthorized(localizer[MessageKeys.Auth.UserNotFound]);
 
         await tokenRepo.DeleteThisAsync(t => t.Id == storedToken.Id, ct);
 
@@ -108,37 +119,20 @@ public class AuthService(
         return AuthResponseDto.Success(newAccessToken, newRefreshToken, user);
     }
 
-    private static DeviceType ParseDeviceType(string deviceType)
-    {
-        if (!Enum.TryParse(deviceType, true, out DeviceType parsedDeviceType))
-            throw new InternalServerErrorException("Unsupported device type");
-        return parsedDeviceType;
-    }
+    private static bool TryParseDeviceType(string deviceType, out DeviceType parsedDeviceType)
+        => Enum.TryParse(deviceType, true, out parsedDeviceType) && Enum.IsDefined(parsedDeviceType);
 
-
-    private async Task<User?> GetAndValidateUserCredentialsAsync(LoginRequestDto request, CancellationToken ct)
+    /// <summary>Mobile clients must send the configured API key. Returns the error, or null when the key is fine.</summary>
+    private Error? ValidateMobileApiKey(DeviceType deviceType, string? apiKey)
     {
-        var user = await userAuthQueries.GetByEmailWithRoleAsync(request.Email, ct);
-        user = user.VerifyPassword(request.Password) ? user : null;
-        if (user is null)
-            throw new AppValidationException("Invalid email or password");
-        
-        return user;
-    }
-
-    private void ValidateMobileApiKey(DeviceType deviceType, string? apiKey)
-    {
-        var isMobile = deviceType == DeviceType.MOBILE;
-        if (!isMobile)
-            return;
+        if (deviceType != DeviceType.MOBILE)
+            return null;
 
         var validKey = _config["ApiSettings:MobileApiKey"];
-        if (string.IsNullOrEmpty(apiKey) || apiKey != validKey)
-        {
-            throw new InternalServerErrorException("Invalid mobile security key");
-        }
+        return string.IsNullOrEmpty(apiKey) || apiKey != validKey
+            ? Error.Unauthorized(localizer[MessageKeys.Auth.InvalidMobileApiKey])
+            : null;
     }
-
 
     private Task RevokeOldDeviceTokenAsync(Guid userId, DeviceType deviceType, CancellationToken ct)
         => tokenRepo.DeleteThisAsync(t => t.UserId == userId && t.DeviceType == deviceType, ct);
@@ -156,7 +150,8 @@ public static class AuthServiceExtensions
 {
     public static bool VerifyPassword(this User user, string password)
     {
-        return new PasswordHasher<User>().VerifyHashedPassword(user, user.Password, password) 
-                == PasswordVerificationResult.Success;
+        // Hashes created by older Identity versions verify as SuccessRehashNeeded; still a valid password.
+        return new PasswordHasher<User>().VerifyHashedPassword(user, user.Password, password)
+                is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded;
     }
 }

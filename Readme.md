@@ -1,6 +1,6 @@
  # Portal Panel 🚀
 
-A generic, business-agnostic portal backend built with **.NET 9**, **MySQL**, and **Clean Architecture**. It ships the shared building blocks (authentication, users, roles, permissions, teams, multi-tenancy, generic CRUD handlers and a query engine) so any domain can be added on top.
+A generic, business-agnostic portal backend built with **.NET 11 (ASP.NET Core 11)**, **MySQL**, and **Clean Architecture**. It ships the shared building blocks (authentication, users, roles, permissions, multi-tenancy, generic CRUD handlers and a query engine) so any domain can be added on top.
 
 **Frontend:** [invoice-hub-frontend-vue](https://github.com/Bdiwy/invoice-hub-frontend-vue) (Vue 3 + Vite, runs on `http://localhost:5173` and calls this API at `http://localhost:5039`).
 
@@ -14,7 +14,7 @@ This project follows **Clean Architecture** (Onion Architecture) to ensure the c
 
 1. **Domain** (Core Layer)
    - **Role:** The heart of the application. Contains enterprise-wide logic and types.
-   - **Contents:** Entities (`User`, `Role`, `Permission`, `Team`), Value Objects, Enums, and Repository Interfaces.
+   - **Contents:** Entities (`User`, `Role`, `Permission`), Value Objects, Enums, and Repository Interfaces.
    - **Dependencies:** None.
 
 2. **Application** (Orchestration Layer)

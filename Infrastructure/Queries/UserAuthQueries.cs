@@ -12,7 +12,7 @@ public class UserAuthQueries(ApplicationDbContext context) : IScopedService, IUs
         => context.Users
             .AsSplitQuery()
             .Include(u => u.Role)
-            .ThenInclude(r => r.RolePermissions)
+            .ThenInclude(r => r!.RolePermissions)
             .ThenInclude(rp => rp.Permission);
 
     public IQueryable<User> Query() => UsersWithAuthGraph();

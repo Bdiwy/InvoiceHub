@@ -1,6 +1,6 @@
 # Portal Panel
 
-A generic, business-agnostic portal backend: .NET 9, EF Core + MySQL (Pomelo), MediatR, FluentValidation, Clean Architecture. It provides auth (JWT access + refresh tokens), users, roles, permissions, teams, multi-tenancy, generic CRUD and a query engine. **Do not add domain-specific (business) entities to the core unless asked.**
+A generic, business-agnostic portal backend: .NET 11 / ASP.NET Core 11, EF Core 11 + MySQL (`Microting.EntityFrameworkCore.MySql`, a maintained Pomelo fork with the same `UseMySql` API; Pomelo itself has no EF Core 11 release), MediatR, FluentValidation, Clean Architecture. It provides auth (JWT access + refresh tokens), users, roles, permissions, multi-tenancy, generic CRUD and a query engine. **Do not add domain-specific (business) entities to the core unless asked.**
 
 ## Frontend
 
@@ -41,10 +41,25 @@ dotnet ef database update --project ../Infrastructure
 1. Entity in `Domain/Entites/` inheriting `BaseDomainEntity`; mark returned props with `[IncludeInResponse]`.
 2. EF config in `Infrastructure/Data/Configurations/` (`BaseConfig<T>, IEntityTypeConfiguration<T>`), and a `DbSet` in `ApplicationDbContext`.
 3. Query config in `Domain/QueryEngineConfigs/` (`QueryConfiguration<T>`), **registered** in `QueryConfigurationRegistry` (GetAll throws without it).
-4. Controller: `[ApiController] [Route("api/...")] public class XController : BaseController<X> {}`.
-5. Validator: `AbstractValidator<CreateRequest<X>>` in `Application/Requests/`.
+4. Controller: `[ApiController] [Route("api/...")] public class XController : BaseController<X> {}`. Generic create/update never trust the body's `Id`, `TenantId`, audit or soft-delete fields, or the `CreatedBy`/`UpdatedBy`/`DeletedBy` navigations: `EntityWriteGuard` resets them. `CommonCommands` saves only the entity itself, never related objects on its navigations, so set relationships through foreign-key properties (`RoleId`), not nested objects.
+5. Validator (optional): one `AbstractValidator<X>` (on the entity itself) in `Application/Requests/`. `CreateRequestValidator<X>`/`UpdateRequestValidator<X>` (registered per entity in `Application/DependencyInjection.cs`) run it for both create and update. Write `AbstractValidator<CreateRequest<X>>` only for create-only rules.
 6. Add a migration.
+
+## Errors and results
+
+- **Do not throw for expected failures.** Handlers and services return `Result` / `Result<T>` (`Application/Common/Results`): return an `Error` (`Error.Validation`, `NotFound`, `Conflict`, `Unauthorized`, `Forbidden`, `BadRequest`) and the implicit conversions do the rest. Controllers call `result.ToActionResult(...)` (`Api/Results`), which maps `ErrorType` to the status code.
+- Every error response has one shape, `ApiErrorResponse`: `{ status, error, message, errors? }`, where `error` is a stable code (`ValidationError`, `ConflictError`, ...) and `errors` maps property names to messages.
+- Validation: FluentValidation validators target **MediatR requests** (e.g. `AbstractValidator<LoginCommand>` with `RuleFor(x => x.RequestDto.Email)`); `Application/Behaviors/ValidationBehavior` runs them and returns a failed `Result` without calling the handler. Errors are keyed by the leaf property name (`Email`). A validated request must return `Result`/`Result<T>`.
+- Middleware that rejects a request writes the error with `context.WriteErrorAsync(error)` and stops; it does not throw.
+- `GlobalExceptionHandler` (`IExceptionHandler`) is only the safety net for bugs/infrastructure failures: logs and returns a translated 500.
+
+## Translations
+
+- Text sent to clients is always translated, never a key. Inject `IStringLocalizer` (one shared, singleton `JsonStringLocalizer`) and use the constants in `Application/Localization/MessageKeys.cs`: `localizer[MessageKeys.Auth.EmailInUse]`, or with arguments `localizer[key, arg]`.
+- Translations live in `Infrastructure/Resources/Localization/{culture}.json` (nested JSON, dotted keys; embedded resources). Add every new key to **all** files (`en.json`, `ar.json`). A new `{culture}.json` file is picked up as a supported culture automatically.
+- Culture per request: `?culture=ar`, then `Accept-Language`; default `en`, unknown cultures fall back to `en`. The response carries `Content-Language`.
+- FluentValidation's built-in messages are already translated by culture; property display names come from `Fields.<PropertyName>` and entity names (used in "not found") from `Entities.<EntityName>`. Add both when adding entities or validated fields.
 
 ## Query engine
 
-List endpoints read query-string options (parsed by `QueryOptionsMiddleware`): pagination, `?search=term`, `?filter=key1:v1,key2:v2`, `?sort=key&sort-direction=asc|desc`. Only fields whitelisted in the entity's query config are allowed.
+List endpoints read query-string options (parsed by `QueryOptionsMiddleware`): pagination, `?search=term`, `?filter=key1:v1,key2:v2`, `?sort=key&sort-direction=asc|desc`. Only fields whitelisted in the entity's query config are allowed; anything else returns a 400 with problems keyed `search`, `filter`, `sort`.

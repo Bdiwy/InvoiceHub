@@ -3,7 +3,6 @@ using Application.Interfaces;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Application.Configs;
 using Domain.Interfaces;
 namespace Infrastructure.Seed;
 

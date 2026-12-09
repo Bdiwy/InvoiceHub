@@ -18,5 +18,9 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
 
         builder.HasIndex(i => new { i.TenantId, i.RoleId , i.PermissionId })
             .HasDatabaseName("IX_RolePermissions_Tenant_RoleId_PermissionId");
+
+        // Role is soft-deleted through a global query filter (see ApplicationDbContext.ApplyQueryFilters).
+        // Mirror it here so a RolePermission never points to a hidden Role (EF warning 10622).
+        builder.HasQueryFilter(rp => rp.Role.DeletedAt == null);
     }
 }

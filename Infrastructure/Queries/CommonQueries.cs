@@ -1,3 +1,4 @@
+using Application.Common.Results;
 using Application.Interfaces.Queries;
 using Domain.Entites;
 using Domain.Interfaces;
@@ -39,9 +40,9 @@ namespace Infrastructure.Queries
         /// <summary>
         /// Returns entities using the query engine (validation, filter, search, sort, and pagination).
         /// </summary>
-        public async Task<List<TEntity>> GetAllByQueryEngineAsync()
+        public Task<Result<List<TEntity>>> GetAllByQueryEngineAsync(CancellationToken ct = default)
         {
-            return await _queryEngine.Handle();
+            return _queryEngine.Handle(ct);
         }
 
         /// <summary>

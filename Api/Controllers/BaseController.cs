@@ -1,18 +1,21 @@
 ﻿using Api.Helpers;
-using Domain.Entities ;
+using Api.Results;
 using PortalPanel.Application.Handlers.CommonHandlers;
-using PortalPanel.Application.Requests.DTOs;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Infrastructure.Queries.QueryBuilderEngine;
 using Domain.Entites;
 using Application.Requests.DTOs;
 namespace PortalPanel.Api.Controllers;
 
+/// <summary>
+/// Generic CRUD endpoints for any <see cref="BaseDomainEntity"/>.
+/// Subclass with <c>[ApiController] [Route("api/...")]</c> to expose them:
+/// GET /, GET /{id}, POST /, PUT /{id}, DELETE /{id}.
+/// Failures come back from the handlers as Result errors and are returned as ApiErrorResponse.
+/// </summary>
 public class BaseController<TEntity> : ControllerBase
     where TEntity : BaseDomainEntity
-
 {
     protected IMediator mediator =>
         HttpContext.RequestServices.GetRequiredService<IMediator>();
@@ -21,26 +24,37 @@ public class BaseController<TEntity> : ControllerBase
         HttpContext.RequestServices.GetRequiredService<QueryOptions>();
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedResult<TEntity>>> GetAllClients(CancellationToken ct)
+    public virtual async Task<ActionResult<PaginatedResult<TEntity>>> GetAll(CancellationToken ct)
     {
         var result = await mediator.Send(new GetAll<TEntity>(), ct);
-        return Ok(new PaginatedResult<TEntity>(result, options));
+        return result.ToActionResult(items => Ok(new PaginatedResult<TEntity>(items, options)));
     }
 
-    [HttpGet("{Id:Guid}")]
-    public async Task<ActionResult<ResponseDto<TEntity>?>> GetById(GetTEntityByIdRequest<TEntity> request, CancellationToken ct)
+    [HttpGet("{id:guid}")]
+    public virtual async Task<ActionResult<ResponseDto<TEntity>>> GetById(Guid id, CancellationToken ct)
     {
-        var result = await mediator.Send(request, ct);
-        if (result is null)
-            return NotFound();
-        return Ok(result);
+        var result = await mediator.Send(new GetTEntityByIdRequest<TEntity>(id), ct);
+        return result.ToActionResult();
     }
 
-    [HttpPost("create")]
-    public async Task<ActionResult<TEntity>> Create(CreateRequest<TEntity> request, CancellationToken ct)
+    [HttpPost]
+    public virtual async Task<ActionResult<ResponseDto<TEntity>>> Create([FromBody] TEntity entity, CancellationToken ct)
     {
-        var result = await mediator.Send(request, ct);
-        return Ok(result);
+        var result = await mediator.Send(new CreateRequest<TEntity>(entity), ct);
+        return result.ToActionResult(dto => CreatedAtAction(nameof(GetById), new { id = entity.Id }, dto));
     }
 
+    [HttpPut("{id:guid}")]
+    public virtual async Task<ActionResult<ResponseDto<TEntity>>> Update(Guid id, [FromBody] TEntity entity, CancellationToken ct)
+    {
+        var result = await mediator.Send(new UpdateRequest<TEntity>(id, entity), ct);
+        return result.ToActionResult();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public virtual async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var result = await mediator.Send(new DeleteRequest<TEntity>(id), ct);
+        return result.ToActionResult(NoContent);
+    }
 }

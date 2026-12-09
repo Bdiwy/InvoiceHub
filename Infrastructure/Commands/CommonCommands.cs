@@ -14,10 +14,13 @@ namespace Infrastructure.Queries
     {
         private readonly DbSet<T> _dbSet = context.Set<T>();
 
+        // Only the entity itself is added, never objects reachable through its navigations:
+        // a related object sent in a request body (e.g. Role.Users) must not be inserted with it.
+        // Relationships are set through foreign-key properties (RoleId, UserId, ...).
         public async Task SaveMeAsync(T entity , CancellationToken ct)
         {
-            await _dbSet.AddAsync(entity , ct);
-            await context.SaveChangesAsync();            
+            context.Entry(entity).State = EntityState.Added;
+            await context.SaveChangesAsync(ct);
         }
 
         public async Task SaveAllAsync(IEnumerable<T> entities)
@@ -26,16 +29,18 @@ namespace Infrastructure.Queries
             await context.SaveChangesAsync();            
         }
 
-        public async Task UpdateAsync(T entity, Guid id)
+        // Marks only this entity modified. _dbSet.Update would also insert or update
+        // every related object in the graph, bypassing the tenant and audit stamping.
+        public async Task UpdateAsync(T entity, Guid id, CancellationToken ct = default)
         {
-            _dbSet.Update(entity);
-            await context.SaveChangesAsync();
+            context.Entry(entity).State = EntityState.Modified;
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task DeleteAsync(T entity)
+        public async Task DeleteAsync(T entity, CancellationToken ct = default)
         {
             _dbSet.Remove(entity);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
         public async Task DeleteAllAsync(IEnumerable<T> entities)

@@ -1,74 +1,63 @@
-﻿using Application.Exceptions;
+using Application.Common.Results;
+using Application.Localization;
 using Domain.QueryEngineConfigs.core;
+using Microsoft.Extensions.Localization;
 namespace Infrastructure.Queries.QueryBuilderEngine;
 
-public static class QueryableEngineValidationExtensions
+public static class QueryEngineValidationExtensions
 {
     /// <summary>
-    /// Validates that search, filter, and sort options are allowed by the entity's query configuration.
+    /// Checks that the search, filter, and sort options are allowed by the entity's query configuration.
+    /// Returns a validation error listing every problem (keyed "search", "filter", "sort"), or null when all are allowed.
     /// </summary>
-    public static IQueryable<TEntity> ApplyValidationConfigration<TEntity>(
-        this IQueryable<TEntity> query,
-        QueryOptions options
-    )
+    public static Error? ValidateFor<TEntity>(this QueryOptions options, IStringLocalizer localizer)
     {
         var config = QueryConfigurationRegistry.Get<TEntity>();
-        CheckConfigForSearch<TEntity>(options, config);
-        CheckConfigForFilter<TEntity>(options, config);
-        CheckConfigForSort<TEntity>(options, config);
-        return query;
+        var problems = new Dictionary<string, string[]>();
+
+        AddProblems(problems, "search", CheckSearch(options, config, localizer));
+        AddProblems(problems, "filter", CheckFilter(options, config, localizer));
+        AddProblems(problems, "sort", CheckSort(options, config, localizer));
+
+        return problems.Count == 0
+            ? null
+            : Error.Validation(localizer[MessageKeys.Common.ValidationFailed], problems);
     }
 
-    private static void CheckConfigForSort<TEntity>(QueryOptions options, QueryConfig<TEntity> config)
+    private static void AddProblems(Dictionary<string, string[]> problems, string key, List<string> messages)
     {
-        if (options.Sort != null && !string.IsNullOrWhiteSpace(options.Sort.Sort))
-        {
-            if (!config.SortFields.Contains(options.Sort.Sort))
-            {
-                throw new AppValidationException(
-                    $"Sorting by '{options.Sort.Sort}' is not allowed for {typeof(TEntity).Name}."
-                );
-            }
-        }
+        if (messages.Count > 0)
+            problems[key] = messages.ToArray();
     }
 
-    private static void CheckConfigForFilter<TEntity>(QueryOptions options, QueryConfig<TEntity> config)
+    private static List<string> CheckSort<TEntity>(QueryOptions options, QueryConfig<TEntity> config, IStringLocalizer localizer)
     {
-        if (options.Filters is { Count: > 0 })
-        {
-            // validate keys/values are not empty
-            if (options.Filters.Any(kv => string.IsNullOrWhiteSpace(kv.Key)
-                                       || string.IsNullOrWhiteSpace(kv.Value)))
-            {
-                throw new AppValidationException(
-                    $"Filters contain empty key or value, not allowed for {typeof(TEntity).Name}."
-                );
-            }
+        var sort = options.Sort?.Sort;
+        if (string.IsNullOrWhiteSpace(sort) || config.SortFields.Contains(sort))
+            return [];
 
-            // validate keys are allowed
-            foreach (var kv in options.Filters)
-            {
-                if (!config.FilterFields.Contains(kv.Key))
-                {
-                    throw new AppValidationException(
-                        $"Filtering by '{kv.Key}' is not allowed for {typeof(TEntity).Name}."
-                    );
-                }
-            }
-        }
+        return [localizer[MessageKeys.Query.SortNotAllowed, sort]];
     }
 
-    private static void CheckConfigForSearch<TEntity>(QueryOptions options, QueryConfig<TEntity> config)
+    private static List<string> CheckFilter<TEntity>(QueryOptions options, QueryConfig<TEntity> config, IStringLocalizer localizer)
     {
-        if (!string.IsNullOrWhiteSpace(options.Search))
-        {
-            if (!config.SearchFields.Any())
-            {
-                throw new AppValidationException(
-                    $"Searching is not allowed for {typeof(TEntity).Name}."
-                );
-            }
-        }
+        if (options.Filters is not { Count: > 0 })
+            return [];
+
+        if (options.Filters.Any(kv => string.IsNullOrWhiteSpace(kv.Key) || string.IsNullOrWhiteSpace(kv.Value)))
+            return [localizer[MessageKeys.Query.FilterEmpty]];
+
+        return options.Filters.Keys
+            .Where(key => !config.FilterFields.Contains(key))
+            .Select(key => (string)localizer[MessageKeys.Query.FilterNotAllowed, key])
+            .ToList();
     }
 
+    private static List<string> CheckSearch<TEntity>(QueryOptions options, QueryConfig<TEntity> config, IStringLocalizer localizer)
+    {
+        if (string.IsNullOrWhiteSpace(options.Search) || config.SearchFields.Any())
+            return [];
+
+        return [localizer[MessageKeys.Query.SearchNotAllowed, localizer.EntityName(typeof(TEntity))]];
+    }
 }

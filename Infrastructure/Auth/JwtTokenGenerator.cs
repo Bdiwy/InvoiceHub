@@ -37,9 +37,8 @@ namespace Infrastructure.Auth
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim("tenantId", user.TenantId.ToString()),
-                new Claim("teamId", user.TeamId?.ToString() ?? ""),
                 new Claim("isOwner", user.IsOwner.ToString()),
-                new Claim("role", user.Role.Name)
+                new Claim("role", user.Role?.Name ?? string.Empty)
             };
             
             if(!user.IsOwner)

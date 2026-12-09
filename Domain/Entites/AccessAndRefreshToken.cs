@@ -17,8 +17,8 @@ public class AccessAndRefreshToken : ITenantEntity
     }
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
-    public string Token { get; set; }
-    public string RefreshToken { get; set; }
+    public string Token { get; set; } = null!;
+    public string RefreshToken { get; set; } = null!;
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
     

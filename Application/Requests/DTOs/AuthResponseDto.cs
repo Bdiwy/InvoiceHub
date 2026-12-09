@@ -1,6 +1,11 @@
 using Domain.Entities;
 
 namespace PortalPanel.Application.Requests.DTOs;
+
+/// <summary>
+/// Successful auth response. Failures are returned as <c>Result</c> errors, not as this DTO.
+/// <see cref="Message"/> is already translated to the request culture.
+/// </summary>
 public record AuthResponseDto(
     bool IsSuccess,
     string? Message = null,
@@ -11,46 +16,17 @@ public record AuthResponseDto(
     bool? IsOwner = null,
     Guid? TenantId = null)
 {
+    public static AuthResponseDto Success(string token, string refreshToken, User user, string? message = null) => new(
+        IsSuccess: true,
+        Message: message,
+        Token: token,
+        RefreshToken: refreshToken,
+        Username: user.Username,
+        Email: user.Email,
+        IsOwner: user.IsOwner,
+        TenantId: user.TenantId);
 
-// Factory method for success
-public static AuthResponseDto Success(string token, string refreshToken, User user, string? message = null) => new(
-    IsSuccess: true,
-    Message: message,
-    Token: token,
-    Username: user.Username,
-    Email: user.Email,
-    IsOwner: user.IsOwner,
-    TenantId: user.TenantId,
-    RefreshToken:refreshToken
-);
-
-public static AuthResponseDto SuccessLogin(string token,string refreshToken, User user) => new(
-    IsSuccess: true,
-    Message: "Login successful",
-    Token: token,
-    Username: user.Username,
-    Email: user.Email,
-    IsOwner: user.IsOwner,
-    TenantId: user.TenantId,
-    RefreshToken:refreshToken
-);
-
-// Factory method for failure
-public static AuthResponseDto Failure(string message) => new(
-    IsSuccess: false,
-    Message: message
-);
-
-
-// register method for success 
-public static AuthResponseDto SuccessRegister() => new(
-    IsSuccess: true,
-    Message: "Registration successful"
-);
-
-public static AuthResponseDto SuccessLogout() => new(
-    IsSuccess: true,
-    Message: "Logout successful"
-);
-
+    public static AuthResponseDto MessageOnly(string message) => new(
+        IsSuccess: true,
+        Message: message);
 }

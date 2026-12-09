@@ -1,3 +1,4 @@
+using Application.Common.Results;
 using Domain.Entites;
 using System.Linq.Expressions;
 
@@ -32,10 +33,11 @@ namespace Application.Interfaces.Queries
         /// from the current request query options.
         /// </summary>
         /// <returns>
-        /// A list of entities for the requested page after query-engine processing.
+        /// The entities for the requested page after query-engine processing, or a validation
+        /// error when the request uses a search, filter or sort the entity's query config does not allow.
         /// Pagination totals are updated on the shared query options.
         /// </returns>
-        public Task<List<T>> GetAllByQueryEngineAsync();
+        public Task<Result<List<T>>> GetAllByQueryEngineAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves all entities that satisfy the given condition.

@@ -27,16 +27,14 @@ namespace Domain.Entities
         /// this property is set to false, meaning the user is not the owner unless explicitly specified otherwise.
         /// </summary>
         public bool IsOwner { get; set; } = false;
-        public Guid? TeamId { get; set; }
-        public virtual Team? Team { get; set; }
 
-        public string Username { get; set; }
+        public string Username { get; set; } = null!;
 
-        public string Password { get; set; }
+        public string Password { get; set; } = null!;
 
-        public string Email { get; set; }
+        public string Email { get; set; } = null!;
 
-        public string PhoneNumber { get; set; }
+        public string PhoneNumber { get; set; } = null!;
 
         public Guid? RoleId { get; set; }
         public Role? Role { get; set; }

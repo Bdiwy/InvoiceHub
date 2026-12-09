@@ -10,9 +10,10 @@ namespace Application.Interfaces.Queries
     {
         Task SaveMeAsync(T entity , CancellationToken cancellationToken = default);
         Task SaveAllAsync(IEnumerable<T> entity);
-        Task UpdateAsync(T entity, Guid id);
+        /// <summary>Saves only <paramref name="entity"/>; related objects on its navigations are ignored.</summary>
+        Task UpdateAsync(T entity, Guid id, CancellationToken ct = default);
         Task DeleteAllAsync(IEnumerable<T> entities);
         Task DeleteThisAsync(Expression<Func<T, bool>> predicate , CancellationToken ct);
-        Task DeleteAsync(T entity);
+        Task DeleteAsync(T entity, CancellationToken ct = default);
     }
 }

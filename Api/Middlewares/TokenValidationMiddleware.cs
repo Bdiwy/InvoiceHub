@@ -1,16 +1,17 @@
 using Api.Middlewares;
-using Application.Exceptions;
+using Api.Results;
+using Application.Common.Results;
+using Application.Localization;
 using Domain.Entities;
-using PortalPanel.Application.Requests.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using System.IdentityModel.Tokens.Jwt;
+using Microsoft.Extensions.Localization;
 using System.Security.Claims;
 namespace PortalPanel.Api.Middlewares;
 
 public class TokenValidationMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context, ApplicationDbContext dbContext)
+    public async Task InvokeAsync(HttpContext context, ApplicationDbContext dbContext, ClientInfo clientInfo, IStringLocalizer localizer)
     {
         if (!ShouldValidateToken(context))
         {
@@ -18,35 +19,51 @@ public class TokenValidationMiddleware(RequestDelegate next)
             return;
         }
 
+        var error = await ValidateAsync(context, dbContext, clientInfo, localizer);
+        if (error is not null)
+        {
+            // Short-circuit: the rest of the pipeline (and the controller) does not run.
+            await context.WriteErrorAsync(error);
+            return;
+        }
+
+        await next(context);
+    }
+
+    /// <summary>Returns the reason the request's token is rejected, or null when it is valid and not revoked.</summary>
+    private static async Task<Error?> ValidateAsync(
+        HttpContext context, ApplicationDbContext dbContext, ClientInfo clientInfo, IStringLocalizer localizer)
+    {
         if (context.User.Identity?.IsAuthenticated != true)
-            throw new UnauthorizedException();
+            return Error.Unauthorized(localizer[MessageKeys.Common.Unauthorized]);
 
         var token = ExtractBearerToken(context);
         if (string.IsNullOrWhiteSpace(token))
-            throw new UnauthorizedException("Missing bearer token.");
+            return Error.Unauthorized(localizer[MessageKeys.Auth.MissingBearerToken]);
 
         var userIdClaim = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (!Guid.TryParse(userIdClaim, out var userId))
-            throw new UnauthorizedException("Invalid token subject.");
+            return Error.Unauthorized(localizer[MessageKeys.Auth.InvalidTokenSubject]);
 
-        var deviceType = ResolveDeviceType(context.Request.Headers["X-Device-Type"].ToString());
+        var deviceType = ResolveDeviceType(clientInfo.DeviceType);
         if (deviceType is null)
-            throw new UnauthorizedException("Unsupported device type.");
+            return Error.Unauthorized(localizer[MessageKeys.Auth.UnsupportedDeviceType]);
 
         var storedToken = await dbContext.Set<AccessAndRefreshToken>()
             .AsNoTracking()
             .FirstOrDefaultAsync(t =>
                 t.Token == token &&
                 t.UserId == userId &&
-                t.DeviceType == deviceType.Value);
+                t.DeviceType == deviceType.Value,
+                context.RequestAborted);
 
         if (
-            storedToken is null || 
-            storedToken.IsRevoked || 
+            storedToken is null ||
+            storedToken.IsRevoked ||
             storedToken.TokenExpiresAt <= DateTime.UtcNow)
-            throw new UnauthorizedException();
-        
-        await next(context);
+            return Error.Unauthorized(localizer[MessageKeys.Auth.SessionExpired]);
+
+        return null;
     }
 
     private static bool ShouldValidateToken(HttpContext context)
