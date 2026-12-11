@@ -24,10 +24,12 @@ public class BaseController<TEntity> : ControllerBase
         HttpContext.RequestServices.GetRequiredService<QueryOptions>();
 
     [HttpGet]
-    public virtual async Task<ActionResult<PaginatedResult<TEntity>>> GetAll(CancellationToken ct)
+    public virtual async Task<ActionResult<PaginatedResult<Dictionary<string, object?>>>> GetAll(CancellationToken ct)
     {
         var result = await mediator.Send(new GetAll<TEntity>(), ct);
-        return result.ToActionResult(items => Ok(new PaginatedResult<TEntity>(items, options)));
+        // Same shape as GetById: only [IncludeInResponse] properties, never tenant ids or navigations.
+        return result.ToActionResult(items => Ok(new PaginatedResult<Dictionary<string, object?>>(
+            items.Select(item => new ResponseDto<TEntity>(item).Data), options)));
     }
 
     [HttpGet("{id:guid}")]

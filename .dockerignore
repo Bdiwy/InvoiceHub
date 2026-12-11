@@ -1,0 +1,8 @@
+# The API image only needs Api/ and src/; keep the frontend and build output out of the context.
+web/
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.vscode/
+.agents/

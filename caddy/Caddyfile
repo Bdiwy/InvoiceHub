@@ -1,0 +1,38 @@
+# Edge reverse proxy: the only port the browser talks to.
+#   /api/*  -> API container
+#   else    -> frontend container
+# Same origin for both, so the browser never needs CORS.
+:80 {
+	encode zstd gzip
+
+	# Security headers for every response (SPA and API). Set here, at the edge, so the
+	# frontend and the API containers do not each need their own copy.
+	header {
+		# Browsers must not guess content types (stops a JSON/text response running as script).
+		X-Content-Type-Options "nosniff"
+		# No other site may frame the app (clickjacking). frame-ancestors in the CSP below is the modern form.
+		X-Frame-Options "DENY"
+		# Send only the origin to other sites, never full URLs (which may hold ids or query strings).
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# The app uses none of these browser features, so turn them off.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# Isolate the window from cross-origin popups.
+		Cross-Origin-Opener-Policy "same-origin"
+		# Scripts only from this origin. Styles and fonts also allow Google Fonts (web/index.html loads Tajawal);
+		# 'unsafe-inline' for styles only, because Vue/Tailwind tooling injects <style> tags.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Do not advertise the server software.
+		-Server
+		# HSTS only means something over HTTPS; browsers ignore it on plain :80.
+		# Turn it on once this site is served with TLS (e.g. replace ":80" with the domain name).
+		# Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
