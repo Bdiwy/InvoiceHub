@@ -6,7 +6,7 @@ const currentYear = new Date().getFullYear()
 </script>
 
 <template>
-  <footer class="border-t border-border bg-card mt-12">
+  <footer class="border-t border-sidebar-border bg-sidebar mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="inset-0 w-full h-full text-gray-900 bg-white dark:bg-gray-900 dark:text-white grid grid-cols-1 grid-rows-1 place-items-center">
+  <div class="inset-0 w-full h-full text-gray-900 bg-background dark:bg-gray-900 dark:text-white grid grid-cols-1 grid-rows-1 place-items-center">
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
       width="50" 
