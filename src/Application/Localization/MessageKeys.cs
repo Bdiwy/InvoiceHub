@@ -15,6 +15,7 @@ public static class MessageKeys
         public const string AlreadyExists = "Common.AlreadyExists";
         public const string Unauthorized = "Common.Unauthorized";
         public const string Forbidden = "Common.Forbidden";
+        public const string SharedReadOnly = "Common.SharedReadOnly";
         public const string ServerError = "Common.ServerError";
     }
 
@@ -47,6 +48,7 @@ public static class MessageKeys
     public static class Validation
     {
         public const string PhoneNumberFormat = "Validation.PhoneNumberFormat";
+        public const string ReservedRoleName = "Validation.ReservedRoleName";
     }
 
     /// <summary>Display name of a property in validation messages, e.g. Fields.Email.</summary>

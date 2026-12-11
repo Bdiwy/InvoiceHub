@@ -58,11 +58,15 @@ public class AuthService(
                 return Error.Conflict(localizer[MessageKeys.Auth.PhoneNumberInUse], nameof(request.PhoneNumber));
         }
 
-        // Every registration starts a new tenant with its own OWNER role (tenants never share roles).
+        // Every registration starts a new tenant (company / individual / office account) whose first user is its owner.
+        // The validator has already checked that AccountType is one of the enum names.
+        var accountType = Enum.Parse<AccountType>(request.AccountType, ignoreCase: true);
         var newUser = new User(Guid.NewGuid(), null, request.Username, request.Email, true, request.PhoneNumber);
         newUser.Password = new PasswordHasher<User>().HashPassword(newUser, request.Password);
 
-        await tenantProvisioner.CreateTenantAsync(newUser, ct);
+        // Saves the owner in the new tenant and gives them the shared owner role for that account type
+        // (COMPANY_OWNER, INDIVIDUAL_OWNER or OFFICE_OWNER). No role is created per tenant.
+        await tenantProvisioner.CreateTenantAsync(newUser, accountType, ct);
         return AuthResponseDto.MessageOnly(localizer[MessageKeys.Auth.RegisterSuccess]);
     }
 

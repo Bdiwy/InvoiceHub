@@ -15,7 +15,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209132136_InitDb";
+    public override string LastMigrationId => "20261211092028_SharedOwnerRolesAndSystemUser";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -113,6 +113,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("DeletedById")
                     .HasColumnType("char(36)");
 
+                b.Property<bool>("IsShared")
+                    .HasColumnType("tinyint(1)");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(300)
@@ -154,15 +157,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("PermissionId")
                     .HasColumnType("char(36)");
 
-                b.Property<Guid>("TenantId")
-                    .HasColumnType("char(36)");
-
                 b.HasKey("RoleId", "PermissionId");
 
                 b.HasIndex("PermissionId");
-
-                b.HasIndex("TenantId", "RoleId", "PermissionId")
-                    .HasDatabaseName("IX_RolePermissions_Tenant_RoleId_PermissionId");
 
                 b.ToTable("RolePermissions");
             });
@@ -182,6 +179,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("varchar(300)");
 
                 b.Property<bool>("IsOwner")
+                    .HasColumnType("tinyint(1)");
+
+                b.Property<bool>("IsSystemUser")
                     .HasColumnType("tinyint(1)");
 
                 b.Property<string>("Password")

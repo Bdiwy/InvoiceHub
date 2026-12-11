@@ -1,5 +1,6 @@
 using Application.Handlers.AuthHandlers;
 using Application.Localization;
+using Domain.Entities;
 using FluentValidation;
 using Microsoft.Extensions.Localization;
 
@@ -32,6 +33,10 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
                 .MaximumLength(20)
                 .Matches(@"^\+?[0-9\s\-\(\)]+$")
                 .WithMessage(_ => localizer[MessageKeys.Validation.PhoneNumberFormat]);
+
+            RuleFor(x => x.RequestDto.AccountType)
+                .NotEmpty()
+                .IsEnumName(typeof(AccountType), caseSensitive: false);
         });
     }
 }

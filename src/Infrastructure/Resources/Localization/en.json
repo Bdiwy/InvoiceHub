@@ -7,6 +7,7 @@
     "AlreadyExists": "A {0} with the same values already exists.",
     "Unauthorized": "You are not signed in or your session is invalid. Please sign in again.",
     "Forbidden": "You do not have permission to perform this action.",
+    "SharedReadOnly": "This {0} is shared by every account and cannot be changed or deleted.",
     "ServerError": "An unexpected error occurred. Please try again later."
   },
   "Auth": {
@@ -32,7 +33,8 @@
     "SearchNotAllowed": "Searching is not allowed for {0}."
   },
   "Validation": {
-    "PhoneNumberFormat": "Phone number must contain only digits and valid phone symbols."
+    "PhoneNumberFormat": "Phone number must contain only digits and valid phone symbols.",
+    "ReservedRoleName": "'{PropertyValue}' is reserved for the built-in owner roles."
   },
   "Fields": {
     "Email": "Email",
@@ -41,7 +43,8 @@
     "PhoneNumber": "Phone number",
     "RefreshToken": "Refresh token",
     "RequestDto": "Request body",
-    "Name": "Name"
+    "Name": "Name",
+    "AccountType": "Account type"
   },
   "Entities": {
     "User": "User",

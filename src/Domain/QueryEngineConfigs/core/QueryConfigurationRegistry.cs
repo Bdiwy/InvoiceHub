@@ -14,6 +14,7 @@ public static class QueryConfigurationRegistry
     static QueryConfigurationRegistry()
     {
         _configs[typeof(Role)] = new RoleQueryConfiguration();
+        _configs[typeof(User)] = new UserQueryConfiguration();
         // register more entities here
     }
 

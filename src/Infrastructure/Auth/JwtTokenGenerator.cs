@@ -38,10 +38,14 @@ namespace Infrastructure.Auth
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim("tenantId", user.TenantId.ToString()),
                 new Claim("isOwner", user.IsOwner.ToString()),
-                new Claim("role", user.Role?.Name ?? string.Empty)
+                new Claim("isSystemUser", user.IsSystemUser.ToString()),
+                new Claim("role", user.IsSystemUser ? User.SystemRoleName : user.Role?.Name ?? string.Empty)
             };
             
-            if(!user.IsOwner)
+            // The system user needs no permission for anything (ILogedInUserData.HasPermission), so it carries none.
+            // Owners do carry them now: their shared owner role holds their permissions, which will later
+            // depend on the subscription, so "owner" alone must not mean "allowed everything".
+            if(!user.IsSystemUser)
             {
                 foreach (var permission in permissions)
                 {

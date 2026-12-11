@@ -7,7 +7,7 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
 {
     public void Configure(EntityTypeBuilder<RolePermission> builder)
     {
-        // Table names are explicit: entities are registered by IAggregateRootEntity, not by DbSet properties.
+        // Not an aggregate root (a value object of Role), so this configuration is what maps it.
         builder.ToTable("RolePermissions");
 
         builder.HasKey(rp => new { rp.RoleId, rp.PermissionId });
@@ -20,11 +20,10 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
             .WithMany(p => p.RolePermissions)
             .HasForeignKey(rp => rp.PermissionId);
 
-        builder.HasIndex(i => new { i.TenantId, i.RoleId , i.PermissionId })
-            .HasDatabaseName("IX_RolePermissions_Tenant_RoleId_PermissionId");
-
         // Role is soft-deleted through a global query filter (see ApplicationDbContext.ApplyQueryFilters).
         // Mirror it here so a RolePermission never points to a hidden Role (EF warning 10622).
+        // There is no tenant filter of its own: a RolePermission has no tenant and is always reached through its Role,
+        // which is tenant-filtered.
         builder.HasQueryFilter(ModelBuilderExtensions.SoftDeleteFilter, rp => rp.Role.DeletedAt == null);
     }
 }

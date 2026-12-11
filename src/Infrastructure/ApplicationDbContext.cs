@@ -5,8 +5,8 @@ using Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// Entities are not declared here: every <see cref="IAggregateRootEntity"/> is registered automatically
-/// (use <c>Set&lt;T&gt;()</c>). Model setup lives in <see cref="ModelBuilderExtensions"/>,
+/// Entities are not declared here: every <see cref="IAggregateRootEntity"/> is registered automatically,
+/// and the other entities (value objects such as RolePermission) by their EF configuration (use <c>Set&lt;T&gt;()</c>). Model setup lives in <see cref="ModelBuilderExtensions"/>,
 /// save-time stamping in <see cref="ChangeTrackerExtensions"/>.
 /// </summary>
 public class ApplicationDbContext(

@@ -28,6 +28,15 @@ namespace Domain.Entities
         /// </summary>
         public bool IsOwner { get; set; } = false;
 
+        /// <summary>
+        /// The one system user (seeded from SystemUserSettings). It sits above every role: it has no role,
+        /// needs no permission for anything (see ILogedInUserData.HasPermission) and is not a tenant owner.
+        /// </summary>
+        public bool IsSystemUser { get; set; } = false;
+
+        /// <summary>Role name reported for the system user, which has no Role row.</summary>
+        public const string SystemRoleName = "SYSTEM";
+
         public string Username { get; set; } = null!;
 
         public string Password { get; set; } = null!;

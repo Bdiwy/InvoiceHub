@@ -75,13 +75,28 @@ public class LogedInUserData(
         return bool.TryParse(claim, out var isOwner) && isOwner;
     }
 
+    public bool IsSystemUser
+    {
+        get
+        {
+            if (_systemUserId.HasValue)
+                return true;
+
+            var claim = AuthenticatedUser?.FindFirst("isSystemUser")?.Value;
+            return bool.TryParse(claim, out var isSystemUser) && isSystemUser;
+        }
+    }
+
+    public bool HasPermission(string permission)
+        => IsSystemUser || AuthenticatedUser?.HasClaim("permission", permission) == true;
+
     public string? UserEmail => _systemUserId.HasValue ? _systemUserOptions.Value.Email :
         AuthenticatedUser?.FindFirstValue(ClaimTypes.Email);
 
     public string? UserName => _systemUserId.HasValue ? _systemUserOptions.Value.Username :
         AuthenticatedUser?.FindFirstValue(ClaimTypes.Name);
 
-    public string? UserRole => _systemUserId.HasValue ? Role.COFOUNDERS.OWNER.ToString() :
+    public string? UserRole => _systemUserId.HasValue ? User.SystemRoleName :
         AuthenticatedUser?.FindFirstValue(ClaimTypes.Role);
 
     public void UseSystemUser(Guid userId = default, Guid tenantId = default)

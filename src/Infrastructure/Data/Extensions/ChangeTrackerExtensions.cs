@@ -13,6 +13,7 @@ public static class ChangeTrackerExtensions
     /// Audit fields (created/updated/deleted by + at), soft delete (a Remove becomes an update of DeletedAt),
     /// and the tenant of new rows, all from <paramref name="currentUser"/>.
     /// Users and tokens are skipped: they are written during login/register, before anyone is signed in.
+    /// Shared rows (<see cref="ISharedTenantEntity"/>) keep TenantId = Guid.Empty: they belong to no tenant.
     /// </summary>
     public static void ApplyAuditAndTenantStamps(this ChangeTracker changeTracker, ILogedInUserData currentUser)
     {
@@ -24,6 +25,7 @@ public static class ChangeTrackerExtensions
             if (entry.Entity is ITenantEntity tenant
                 && entry.State == EntityState.Added
                 && entry.Entity is not User and not AccessAndRefreshToken
+                && entry.Entity is not ISharedTenantEntity { IsShared: true }
                 && tenant.TenantId == Guid.Empty
                 && currentUser.TenantId != Guid.Empty)
             {

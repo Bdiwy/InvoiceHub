@@ -6,6 +6,8 @@ import { toQueryString, type ItemResponse, type ListQuery, type Paginated } from
 export type Role = {
   Id: string
   Name: string
+  /** One of the three built-in owner roles, shared by every account: read-only (the API answers 403). */
+  IsShared: boolean
   CreatedById: string
   CreatedAt: string
 }

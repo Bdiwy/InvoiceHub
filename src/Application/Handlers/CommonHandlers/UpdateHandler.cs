@@ -3,6 +3,7 @@ using Application.Interfaces.Queries;
 using Application.Localization;
 using Application.Requests.DTOs;
 using Domain.Entites;
+using Domain.Interfaces;
 using MediatR;
 using Microsoft.Extensions.Localization;
 
@@ -24,6 +25,10 @@ public class UpdateHandler<TEntity>(ICommonQueries<TEntity> queries, ICommonComm
         var existing = await queries.GetEntityByIdAsync(e => e.Id == request.Id, cancellationToken);
         if (existing is null)
             return localizer.NotFound<TEntity>();
+
+        // Shared rows (e.g. the platform owner roles) are visible to every tenant, but no tenant may change them.
+        if (existing is ISharedTenantEntity { IsShared: true })
+            return localizer.SharedReadOnly<TEntity>();
 
         var entity = request.Entity;
 

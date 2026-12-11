@@ -22,7 +22,11 @@ export type LoginBody = {
   password: string
 }
 
+/** Backend Domain.Entities.AccountType: decides which shared owner role the new owner gets. */
+export type AccountType = 'Company' | 'Individual' | 'Office'
+
 export type RegisterBody = {
+  accountType: AccountType
   username: string
   phoneNumber: string
   email: string

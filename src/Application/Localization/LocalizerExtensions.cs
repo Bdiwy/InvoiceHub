@@ -20,6 +20,10 @@ public static class LocalizerExtensions
     public static Error NotFound<TEntity>(this IStringLocalizer localizer)
         => Error.NotFound(localizer[MessageKeys.Common.NotFound, localizer.EntityName(typeof(TEntity))]);
 
+    /// <summary>A translated "this {entity} is shared by every account and cannot be changed" error.</summary>
+    public static Error SharedReadOnly<TEntity>(this IStringLocalizer localizer)
+        => Error.Forbidden(localizer[MessageKeys.Common.SharedReadOnly, localizer.EntityName(typeof(TEntity))]);
+
     /// <summary>A translated "{entity} with the same values already exists" error (unique index hit).</summary>
     public static Error AlreadyExists<TEntity>(this IStringLocalizer localizer)
         => Error.Conflict(localizer[MessageKeys.Common.AlreadyExists, localizer.EntityName(typeof(TEntity))]);

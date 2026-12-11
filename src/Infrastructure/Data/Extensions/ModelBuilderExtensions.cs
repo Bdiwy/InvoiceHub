@@ -37,7 +37,9 @@ public static class ModelBuilderExtensions
     {
         foreach (var entityType in modelBuilder.Model.GetEntityTypes().Select(e => e.ClrType).ToList())
         {
-            if (typeof(ITenantEntity).IsAssignableFrom(entityType))
+            if (typeof(ISharedTenantEntity).IsAssignableFrom(entityType))
+                Invoke(nameof(SetSharedTenantFilter), entityType, modelBuilder, context);
+            else if (typeof(ITenantEntity).IsAssignableFrom(entityType))
                 Invoke(nameof(SetTenantFilter), entityType, modelBuilder, context);
 
             if (typeof(IAuditableEntity).IsAssignableFrom(entityType))
@@ -53,6 +55,12 @@ public static class ModelBuilderExtensions
         where TEntity : class, ITenantEntity
         => modelBuilder.Entity<TEntity>().HasQueryFilter(TenantFilter,
             (Expression<Func<TEntity, bool>>)(entity => context.CurrentTenantId == null || entity.TenantId == context.CurrentTenantId));
+
+    // Same as SetTenantFilter, plus the rows shared by every tenant (e.g. the platform owner roles).
+    private static void SetSharedTenantFilter<TEntity>(ModelBuilder modelBuilder, ApplicationDbContext context)
+        where TEntity : class, ISharedTenantEntity
+        => modelBuilder.Entity<TEntity>().HasQueryFilter(TenantFilter,
+            (Expression<Func<TEntity, bool>>)(entity => context.CurrentTenantId == null || entity.TenantId == context.CurrentTenantId || entity.IsShared));
 
     private static void SetSoftDeleteFilter<TEntity>(ModelBuilder modelBuilder, ApplicationDbContext context)
         where TEntity : class, IAuditableEntity

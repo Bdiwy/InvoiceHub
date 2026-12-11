@@ -223,7 +223,8 @@ async function remove(role: Role) {
                 </td>
                 <td class="py-3 px-4 text-sm text-muted-foreground">{{ formatApiDate(role.CreatedAt, String(locale)) }}</td>
                 <td class="py-3 px-4">
-                  <div class="flex justify-end gap-1">
+                  <span v-if="role.IsShared" class="flex justify-end text-xs text-muted-foreground">{{ t('roles.builtIn') }}</span>
+                  <div v-else class="flex justify-end gap-1">
                     <Button size="icon" variant="ghost" :aria-label="t('roles.rename')" :title="t('roles.rename')" @click="startEdit(role)">
                       <Pencil class="w-4 h-4" />
                     </Button>
